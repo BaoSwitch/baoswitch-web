@@ -1,52 +1,20 @@
 import Link from "next/link";
-import { ArrowUpRight, BadgeCheck, Copy, LifeBuoy } from "lucide-react";
+import { ArrowUpRight, LifeBuoy } from "lucide-react";
 import { WalletCard } from "@/components/app/wallet-card";
 import { RecentTransactions } from "@/components/app/recent-transactions";
 import { ServiceIcon } from "@/components/app/ui";
-import { PAY_SERVICES, USER } from "@/lib/app-data";
+import { Greeting } from "@/components/app/greeting";
+import { PAY_SERVICES } from "@/lib/app-data";
 
 /** BAOSWITCH • User dashboard — the Overview screen. */
 export default function DashboardPage() {
   return (
     <div className="flex flex-col gap-7">
-      <header className="flex flex-wrap items-start justify-between gap-4">
-        <div>
-          <h1 className="text-[clamp(1.5rem,1.2rem+1.2vw,2rem)] font-semibold text-primary-text">
-            Good morning, {USER.firstName} <span aria-hidden>👋</span>
-          </h1>
-          <p className="mt-1 text-[15px] text-muted">What are you paying for today?</p>
-        </div>
-        {USER.verified ? (
-          <p className="inline-flex items-center gap-2 text-[13px] text-muted">
-            <BadgeCheck aria-hidden className="size-4 text-success" />
-            <span className="font-medium text-ink">Verified account</span>
-            <span>{USER.verifiedOn}</span>
-          </p>
-        ) : null}
-      </header>
+      <Greeting />
 
-      <div className="grid gap-5 xl:grid-cols-[minmax(0,1.9fr)_minmax(0,1fr)]">
+      <div className="grid gap-5">
         <WalletCard />
 
-        <section className="bs-card bs-edge flex flex-col rounded-[var(--radius-card)] p-6">
-          <h2 className="bs-raise text-[13px] font-medium text-muted">Your referral code</h2>
-          <p className="bs-raise mt-1 flex items-center gap-2">
-            <span className="num text-[clamp(1.5rem,1.2rem+1vw,1.875rem)] font-semibold text-primary-text">
-              {USER.referralCode}
-            </span>
-            <Copy aria-hidden className="size-4 text-muted" />
-          </p>
-          <ul className="bs-raise mt-4 flex flex-col gap-2 text-[13px] text-muted">
-            <li className="flex items-center gap-2">
-              <span aria-hidden className="size-1.5 rounded-full bg-primary" />
-              Share your code to earn
-            </li>
-            <li className="flex items-center gap-2">
-              <span aria-hidden className="size-1.5 rounded-full bg-primary" />
-              Invite friends to BAOSWITCH
-            </li>
-          </ul>
-        </section>
       </div>
 
       <section>
@@ -58,7 +26,7 @@ export default function DashboardPage() {
           {PAY_SERVICES.map((service) => (
             <li key={service.slug}>
               <Link
-                href={`/app/pay/${service.slug}`}
+                href={service.live ? `/app/pay/${service.slug}` : "/app/pay"}
                 className="bs-card bs-edge bs-lift group flex h-full flex-col gap-2 rounded-[var(--radius-card)] p-5"
               >
                 <span className="bs-raise flex items-start justify-between">
@@ -71,7 +39,9 @@ export default function DashboardPage() {
                   />
                 </span>
                 <span className="bs-raise mt-1 font-semibold text-ink">{service.title}</span>
-                <span className="bs-raise text-[13px] text-muted">{service.tagline}</span>
+                <span className="bs-raise text-[13px] text-muted">
+                  {service.live ? service.tagline : "Coming soon"}
+                </span>
               </Link>
             </li>
           ))}

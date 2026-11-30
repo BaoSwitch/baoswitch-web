@@ -59,7 +59,7 @@ export default function ContactPage() {
         >
           <h2 className="bs-raise text-xl font-semibold text-primary-text">Send us a message</h2>
           <div className="bs-raise grid gap-4 sm:grid-cols-2">
-            <Field label="Your name" name="name" autoComplete="name" required placeholder="Ada Okafor" />
+            <Field label="Your name" name="name" autoComplete="name" required placeholder="Your name" />
             <Field
               label="Email address"
               name="email"
