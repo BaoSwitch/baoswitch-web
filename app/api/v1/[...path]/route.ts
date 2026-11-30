@@ -13,11 +13,14 @@ import { AT, DEVICE, RT, clearSession, setSession } from "@/lib/server/session";
  * dev endpoints are never reachable from here.
  */
 const BLOCKED = [/^\/v1\/auth\//, /^\/webhooks\//, /^\/dev\//];
+// The one exception: setting or changing the transaction PIN needs the signed-in
+// token, so it goes through here rather than a route of its own.
+const ALLOWED = [/^\/v1\/auth\/pin(\/start)?$/];
 
 async function handle(req: NextRequest, ctx: { params: Promise<{ path: string[] }> }) {
   const { path } = await ctx.params;
   const target = "/v1/" + path.join("/");
-  if (BLOCKED.some((b) => b.test(target)) || path.some((p) => p === ".." || p === "")) {
+  if ((BLOCKED.some((b) => b.test(target)) && !ALLOWED.some((a) => a.test(target))) || path.some((p) => p === ".." || p === "")) {
     return NextResponse.json({ code: "NOT_FOUND", message: "Not found." }, { status: 404 });
   }
   const write = req.method !== "GET" && req.method !== "HEAD";

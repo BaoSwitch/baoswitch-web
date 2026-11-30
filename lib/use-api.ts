@@ -119,3 +119,89 @@ export const lagosTime = (iso: string) =>
     minute: "2-digit",
     timeZone: "Africa/Lagos",
   }).format(new Date(iso));
+
+export type Me = {
+  id: string;
+  phone: string;
+  email?: string;
+  first_name: string;
+  last_name: string;
+  tier: number;
+  pin_set?: boolean;
+  email_verified?: boolean;
+  phone_verified?: boolean;
+};
+
+/** The signed-in person's profile. */
+export const useMe = () => {
+  const r = useApi<{ user: Me }>("/me");
+  return { ...r, user: r.data?.user ?? null };
+};
+
+export type Transaction = {
+  id: string;
+  kind: "purchase" | "top_up";
+  reference: string;
+  status: string;
+  amount_kobo: number;
+  fee_kobo: number;
+  service_type?: string;
+  product_name?: string;
+  provider_code?: string;
+  provider_name?: string;
+  recipient?: string;
+  face_value_kobo?: number;
+  provider_ref?: string;
+  failure_message?: string;
+  refunded?: boolean;
+  channel?: string;
+  charge_kobo?: number;
+  created_at: string;
+  completed_at?: string;
+};
+
+export type ServiceType = "AIRTIME" | "DATA" | "ELECTRICITY" | "CABLE";
+
+export type CatalogProvider = { id: string; code: string; name: string; logo_url: string };
+export type CatalogService = { code: ServiceType; name: string; providers: CatalogProvider[] };
+export type Product = {
+  id: string;
+  name: string;
+  validity?: string;
+  variable_amount: boolean;
+  price_kobo?: number;
+  min_kobo?: number;
+  max_kobo?: number;
+  discount_bps?: number;
+};
+
+export type OrderStatus = "PENDING" | "PROCESSING" | "SUCCESSFUL" | "FAILED" | "UNDER_REVIEW";
+export type Order = {
+  id: string;
+  reference: string;
+  status: OrderStatus;
+  service_type: string;
+  product_id: string;
+  recipient: string;
+  face_value_kobo: number;
+  amount_kobo: number;
+  fee_kobo: number;
+  provider_ref?: string;
+  failure_code?: string;
+  failure_message?: string;
+  created_at: string;
+  completed_at?: string;
+};
+
+/** The three states the status pill knows, from any order or top-up status. */
+export function pillStatus(status: string): "successful" | "pending" | "failed" {
+  if (status === "SUCCESSFUL" || status === "SUCCESS") return "successful";
+  if (status === "FAILED" || status === "ABANDONED") return "failed";
+  return "pending";
+}
+
+export function txTitle(t: Transaction): string {
+  if (t.kind === "top_up") return "Wallet top-up";
+  const svc = t.service_type === "AIRTIME" ? "Airtime" : t.service_type === "DATA" ? "Data" : (t.service_type ?? "Purchase");
+  return `${svc} · ${t.provider_name ?? t.provider_code ?? ""}`.replace(/ · $/, "");
+}

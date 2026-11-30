@@ -87,7 +87,7 @@ export default async function SignupPage({
               name="name"
               autoComplete="name"
               required
-              placeholder="Ada Okafor"
+              placeholder="Your full name"
             />
             <Field
               label="Email address"

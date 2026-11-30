@@ -4,8 +4,6 @@ import Link from "next/link";
 import { usePathname } from "next/navigation";
 import { useEffect, useState } from "react";
 import {
-  Bell,
-  Bookmark,
   ChevronDown,
   ChevronRight,
   Grid3x3,
@@ -20,7 +18,7 @@ import {
   ArrowUpRight,
 } from "lucide-react";
 import { Logo } from "@/components/brand/logo";
-import { USER } from "@/lib/app-data";
+import { useMe } from "@/lib/use-api";
 import { cn } from "@/lib/cn";
 
 const NAV = [
@@ -28,8 +26,6 @@ const NAV = [
   { label: "My wallet", href: "/app/wallet", icon: Wallet },
   { label: "Pay bills", href: "/app/pay", icon: Receipt },
   { label: "Transactions", href: "/app/transactions", icon: Grid3x3 },
-  { label: "Beneficiaries", href: "/app/beneficiaries", icon: Bookmark },
-  { label: "More services", href: "/app/services", icon: Grid3x3 },
 ];
 
 /**
@@ -56,6 +52,9 @@ const CRUMBS: [prefix: string, label: string][] = [
 
 export function AppShell({ children }: { children: React.ReactNode }) {
   const pathname = usePathname();
+  const { user } = useMe();
+  const fullName = user ? `${user.first_name} ${user.last_name}`.trim() : "";
+  const initials = user ? `${user.first_name[0] ?? ""}${user.last_name[0] ?? ""}`.toUpperCase() : "";
   // Longest prefix wins, so /app/wallet/fund does not resolve to "My wallet".
   const breadcrumb = CRUMBS.find(([prefix]) => pathname.startsWith(prefix))?.[1] ?? "Overview";
   const [open, setOpen] = useState(false);
@@ -194,17 +193,6 @@ export function AppShell({ children }: { children: React.ReactNode }) {
 
           <div className="ml-auto flex items-center gap-1 sm:gap-3">
             <Link
-              href="/app/notifications"
-              aria-label="Notifications, 2 unread"
-              className="relative inline-flex size-10 items-center justify-center rounded-full text-muted transition-colors hover:bg-surface2 hover:text-ink"
-            >
-              <Bell className="size-5" />
-              <span
-                aria-hidden
-                className="absolute top-2 right-2.5 size-2 rounded-full bg-error ring-2 ring-[var(--bs-surface)]"
-              />
-            </Link>
-            <Link
               href="/app/settings"
               className="flex items-center gap-2.5 rounded-full py-1 pr-2 pl-1 transition-colors hover:bg-surface2"
             >
@@ -212,11 +200,11 @@ export function AppShell({ children }: { children: React.ReactNode }) {
                 aria-hidden
                 className="flex size-9 shrink-0 items-center justify-center rounded-full bg-primary-soft text-[13px] font-semibold text-primary-text"
               >
-                {USER.initials}
+                {initials}
               </span>
               <span className="hidden text-left leading-tight sm:block">
-                <span className="block text-sm font-semibold text-ink">{USER.name}</span>
-                <span className="block text-xs text-muted">{USER.accountType}</span>
+                <span className="block text-sm font-semibold text-ink">{fullName}</span>
+                <span className="block text-xs text-muted">Personal account</span>
               </span>
               <ChevronDown aria-hidden className="size-4 text-muted" />
             </Link>
@@ -228,7 +216,6 @@ export function AppShell({ children }: { children: React.ReactNode }) {
         </main>
 
         <p className="px-4 pb-8 text-[12px] text-muted sm:px-7">
-          Illustrative demo only · No live funds, providers, inventory or bookings.{" "}
           <Link href="/app/support" className="underline underline-offset-4 hover:text-ink">
             Help centre
           </Link>

@@ -1,12 +1,6 @@
-import type { Metadata } from "next";
-import { AdminShell } from "@/components/admin/admin-shell";
+import { notFound } from "next/navigation";
 
-export const metadata: Metadata = {
-  title: { default: "Admin dashboard", template: "%s · BAOSWITCH Admin" },
-  // The console is never a search result.
-  robots: { index: false, follow: false },
-};
-
-export default function AdminLayout({ children }: { children: React.ReactNode }) {
-  return <AdminShell breadcrumb="Overview">{children}</AdminShell>;
+// Closed: the admin screens were design samples and are not connected to the API.
+export default function AdminLayout() {
+  notFound();
 }
