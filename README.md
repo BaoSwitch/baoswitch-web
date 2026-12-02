@@ -21,7 +21,7 @@ purchase forms, `pay/review`, `transactions`, `transactions/[reference]`, `benef
 `beneficiaries/[id]`, `beneficiaries/new`, `support`,
 `support/report`, `support/tickets/[id]`, `settings`, `settings/security`,
 `settings/notifications`, `settings/identity`
-**Admin** — `/admin`
+**Admin** — `/app/admin/aggregators` (admin role only: switch the aggregator for new orders; `/admin` itself stays closed)
 
 All 37 Figma frames are built. The source exports are in `docs/design/frames/`,
 named after the frames they came from.
