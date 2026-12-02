@@ -9,8 +9,9 @@ import { readError } from "@/lib/errors";
 import { useApi } from "@/lib/use-api";
 
 type Option = { name: string; label: string; active: boolean; primary: boolean; open_orders: number };
-type Entry = { from: string; to: string; by: string; reason: string; balance_kobo?: number; at: string };
-type List = { active: string; aggregators: Option[]; history: Entry[] };
+type Entry = { service: string; from: string; to: string; by: string; reason: string; balance_kobo?: number; at: string };
+type Service = { service: string; label: string; active: string; aggregators: Option[] };
+type List = { services: Service[]; history: Entry[] };
 type Report = { name: string; ready: boolean; balance_kobo?: number; blockers: string[]; warnings: string[] };
 
 const naira = (kobo: number) => `₦${(kobo / 100).toLocaleString("en-NG", { minimumFractionDigits: 2, maximumFractionDigits: 2 })}`;
@@ -24,16 +25,28 @@ export function AggregatorAdmin() {
   if (error) return <Notice tone="error">{error === "Not found." ? "This page is not available for your account." : error}</Notice>;
   if (loading || !data) return <p className="text-[14px] text-muted">Loading…</p>;
 
-  const label = (n: string) => data.aggregators.find((a) => a.name === n)?.label ?? n;
-  const active = data.aggregators.find((a) => a.active);
+  const label = (n: string) => data.services.flatMap((s) => s.aggregators).find((a) => a.name === n)?.label ?? n;
+  const svcLabel = (code: string) => data.services.find((s) => s.service === code)?.label ?? code;
   return (
-    <div className="flex max-w-3xl flex-col gap-5">
+    <div className="flex max-w-3xl flex-col gap-8">
       <Notice tone="info" title="How a switch works">
-        New orders go to the provider you pick. Orders already placed stay with the provider that took them, so keep
-        both connected until those are settled. Selling prices do not change, so check your margin on the new provider first.
+        Airtime and data are switched separately. New orders of that service go to the provider you pick. Orders already
+        placed stay with the provider that took them, so keep both connected until those are settled. Selling prices do
+        not change, so check your margin on the new provider first.
       </Notice>
-      {data.aggregators.map((a) => (
-        <Provider key={a.name} option={a} activeLabel={active?.label ?? ""} onSwitched={reload} />
+      {data.services.map((sv) => (
+        <section key={sv.service} aria-labelledby={`svc-${sv.service}`} className="flex flex-col gap-5">
+          <h2 id={`svc-${sv.service}`} className="text-xl font-semibold text-primary-text">{sv.label}</h2>
+          {sv.aggregators.map((a) => (
+            <Provider
+              key={a.name}
+              service={sv}
+              option={a}
+              activeLabel={label(sv.active)}
+              onSwitched={reload}
+            />
+          ))}
+        </section>
       ))}
       <Panel title="Recent switches" lead="Every change is recorded with who made it and why.">
         {data.history.length === 0 ? (
@@ -44,7 +57,7 @@ export function AggregatorAdmin() {
               <DetailRow
                 key={h.at + h.to}
                 label={when(h.at)}
-                value={`${label(h.from)} to ${label(h.to)} by ${h.by || "an admin"}: ${h.reason}`}
+                value={`${svcLabel(h.service)}: ${label(h.from)} to ${label(h.to)} by ${h.by || "an admin"}: ${h.reason}`}
               />
             ))}
           </dl>
@@ -54,7 +67,7 @@ export function AggregatorAdmin() {
   );
 }
 
-function Provider({ option, activeLabel, onSwitched }: { option: Option; activeLabel: string; onSwitched: () => void }) {
+function Provider({ service, option, activeLabel, onSwitched }: { service: Service; option: Option; activeLabel: string; onSwitched: () => void }) {
   const router = useRouter();
   const [report, setReport] = useState<Report | null>(null);
   const [checking, setChecking] = useState(false);
@@ -69,7 +82,7 @@ function Provider({ option, activeLabel, onSwitched }: { option: Option; activeL
     setMsg(null);
     setReport(null);
     setConfirming(false);
-    const res = await fetch(`/api/v1/admin/aggregators/${encodeURIComponent(option.name)}/check`, { cache: "no-store" });
+    const res = await fetch(`/api/v1/admin/aggregators/${encodeURIComponent(service.service)}/${encodeURIComponent(option.name)}/check`, { cache: "no-store" });
     setChecking(false);
     if (res.status === 401) return router.replace("/login?e=SESSION_EXPIRED");
     if (!res.ok) return setMsg((await readError(res)).message ?? "Could not check.");
@@ -83,7 +96,7 @@ function Provider({ option, activeLabel, onSwitched }: { option: Option; activeL
     const res = await fetch("/api/v1/admin/aggregators/switch", {
       method: "POST",
       headers: { "Content-Type": "application/json" },
-      body: JSON.stringify({ to: option.name, reason: reason.trim(), pin }),
+      body: JSON.stringify({ service: service.service, to: option.name, reason: reason.trim(), pin }),
     });
     setBusy(false);
     if (res.status === 401) return router.replace("/login?e=SESSION_EXPIRED");
@@ -110,8 +123,8 @@ function Provider({ option, activeLabel, onSwitched }: { option: Option; activeL
     >
       <p className="text-[14px] text-muted">
         {option.open_orders === 0
-          ? "No orders waiting on this provider."
-          : `${option.open_orders} order${option.open_orders === 1 ? " is" : "s are"} still waiting on this provider.`}
+          ? `No ${service.label.toLowerCase()} orders waiting on this provider.`
+          : `${option.open_orders} ${service.label.toLowerCase()} order${option.open_orders === 1 ? " is" : "s are"} still waiting on this provider.`}
       </p>
 
       {option.active ? null : (
@@ -134,8 +147,8 @@ function Provider({ option, activeLabel, onSwitched }: { option: Option; activeL
 
           {confirming ? (
             <form className="flex flex-col gap-4" onSubmit={submit}>
-              <Notice tone="warning" title={`Send new orders to ${option.label}?`}>
-                Customers will be served by {option.label} instead of {activeLabel} from the next order. Existing orders are not moved.
+              <Notice tone="warning" title={`Send new ${service.label.toLowerCase()} orders to ${option.label}?`}>
+                Customers buying {service.label.toLowerCase()} will be served by {option.label} instead of {activeLabel} from the next order. Existing orders are not moved.
               </Notice>
               <Field label="Reason" hint="Kept in the audit log." maxLength={200} value={reason} onChange={(e) => setReason(e.target.value)} />
               <PasswordField
@@ -149,7 +162,7 @@ function Provider({ option, activeLabel, onSwitched }: { option: Option; activeL
               />
               <div className="flex flex-wrap gap-3">
                 <Button type="submit" disabled={busy || pin.length !== 4 || reason.trim().length < 3}>
-                  {busy ? "Switching…" : `Switch to ${option.label}`}
+                  {busy ? "Switching…" : `Switch ${service.label.toLowerCase()} to ${option.label}`}
                 </Button>
                 <Button type="button" variant="ghost" onClick={() => setConfirming(false)} disabled={busy}>Cancel</Button>
               </div>
@@ -160,7 +173,7 @@ function Provider({ option, activeLabel, onSwitched }: { option: Option; activeL
                 {checking ? "Checking…" : "Check this provider"}
               </Button>
               {report?.ready ? (
-                <Button type="button" onClick={() => setConfirming(true)}>Switch to {option.label}…</Button>
+                <Button type="button" onClick={() => setConfirming(true)}>Switch {service.label.toLowerCase()} to {option.label}…</Button>
               ) : null}
             </div>
           )}
