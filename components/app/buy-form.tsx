@@ -57,7 +57,7 @@ export function BuyForm({ kind }: { kind: Extract<ServiceType, "AIRTIME" | "DATA
   const product = plans.find((p) => p.id === productId);
 
   const amountKobo = Math.round(Number(amount) * 100);
-  const validAmount = Number.isFinite(amountKobo) && amountKobo >= 5000 && amountKobo <= 5_000_000 && Number.isInteger(Number(amount));
+  const validAmount = Number.isFinite(amountKobo) && amountKobo >= 10000 && amountKobo <= 5_000_000 && Number.isInteger(Number(amount));
   const validPhone = /^(\+?234|0)\d{10}$/.test(recipient.replace(/[\s-]/g, "")) || /^0\d{10}$/.test(recipient);
   const ready = providerId && validPhone && /^\d{4}$/.test(pin) && (isData ? !!productId : validAmount);
 
@@ -175,25 +175,30 @@ export function BuyForm({ kind }: { kind: Extract<ServiceType, "AIRTIME" | "DATA
             </fieldset>
 
             {isData ? (
-              <fieldset className="rounded-[var(--radius-field)] border border-line p-4">
-                <legend className="px-1 text-[13px] font-medium text-muted">Plan</legend>
-                <div className="mt-1 flex flex-col gap-2">
+              <div className="flex flex-col gap-2.5">
+                <label htmlFor="plan" className="text-[15px] font-medium text-primary-text">
+                  Plan
+                </label>
+                <select
+                  id="plan"
+                  name="plan"
+                  value={productId}
+                  onChange={(e) => setProductId(e.target.value)}
+                  disabled={products.loading || plans.length === 0}
+                  className="h-14 w-full rounded-[var(--radius-field)] border border-primary/60 bg-surface px-5 text-[15px] text-ink transition-colors hover:border-primary focus-visible:border-primary disabled:opacity-60"
+                >
+                  <option value="" disabled>
+                    {products.loading ? "Loading plans…" : plans.length === 0 ? "No plans available for this network yet" : "Choose a plan"}
+                  </option>
                   {plans.map((p) => (
-                    <label key={p.id} className="flex cursor-pointer items-center gap-4 rounded-[var(--radius-field)] border border-line p-3 hover:border-line2 has-checked:border-primary has-checked:bg-primary-soft">
-                      <input type="radio" name="plan" checked={productId === p.id} onChange={() => setProductId(p.id)} className="size-4 accent-[var(--bs-primary)]" />
-                      <span className="min-w-0 flex-1">
-                        <span className="block font-semibold text-primary-text">{p.name}</span>
-                        {p.validity ? <span className="block text-[13px] text-muted">{p.validity}</span> : null}
-                      </span>
-                      <span className="num font-semibold text-ink">{p.price_kobo ? naira(p.price_kobo) : ""}</span>
-                    </label>
+                    <option key={p.id} value={p.id}>
+                      {p.name}
+                      {p.validity ? ` (${p.validity})` : ""}
+                      {p.price_kobo ? ` - ${naira(p.price_kobo)}` : ""}
+                    </option>
                   ))}
-                  {products.loading ? <span className="text-[14px] text-muted">Loading plans…</span> : null}
-                  {!products.loading && plans.length === 0 ? (
-                    <span className="text-[14px] text-muted">No plans available for this network yet.</span>
-                  ) : null}
-                </div>
-              </fieldset>
+                </select>
+              </div>
             ) : (
               <>
                 <fieldset className="rounded-[var(--radius-field)] border border-line p-4">
@@ -218,7 +223,7 @@ export function BuyForm({ kind }: { kind: Extract<ServiceType, "AIRTIME" | "DATA
                   inputMode="numeric"
                   value={amount}
                   onChange={(e) => setAmount(e.target.value.replace(/\D/g, ""))}
-                  hint="Whole naira, from ₦50 to ₦50,000."
+                  hint="Whole naira, from ₦100 to ₦50,000."
                 />
               </>
             )}
