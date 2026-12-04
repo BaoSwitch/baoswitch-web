@@ -5,7 +5,15 @@ import { ServiceIcon } from "@/components/app/ui";
 import { lagosTime, naira, pillStatus, txTitle, type Transaction } from "@/lib/use-api";
 
 const icon = (t: Transaction) =>
-  t.kind === "top_up" ? ("airtime" as const) : t.service_type === "DATA" ? ("data" as const) : ("airtime" as const);
+  t.kind === "top_up"
+    ? ("airtime" as const)
+    : t.service_type === "DATA"
+      ? ("data" as const)
+      : t.service_type === "CABLE"
+        ? ("cable" as const)
+        : t.service_type === "ELECTRICITY"
+          ? ("electricity" as const)
+          : ("airtime" as const);
 
 /** A real table of transactions: reference as the row header, money right-aligned. */
 export function TransactionTable({ rows }: { rows: Transaction[] }) {
