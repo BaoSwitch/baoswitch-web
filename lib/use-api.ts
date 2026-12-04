@@ -189,6 +189,8 @@ export type Order = {
   provider_ref?: string;
   failure_code?: string;
   failure_message?: string;
+  /** Electricity token; only on a successful order, only for its owner. */
+  token?: string;
   created_at: string;
   completed_at?: string;
 };
@@ -202,6 +204,7 @@ export function pillStatus(status: string): "successful" | "pending" | "failed" 
 
 export function txTitle(t: Transaction): string {
   if (t.kind === "top_up") return "Wallet top-up";
-  const svc = t.service_type === "AIRTIME" ? "Airtime" : t.service_type === "DATA" ? "Data" : (t.service_type ?? "Purchase");
+  const names: Record<string, string> = { AIRTIME: "Airtime", DATA: "Data", CABLE: "Cable TV", ELECTRICITY: "Electricity" };
+  const svc = names[t.service_type ?? ""] ?? t.service_type ?? "Purchase";
   return `${svc} · ${t.provider_name ?? t.provider_code ?? ""}`.replace(/ · $/, "");
 }

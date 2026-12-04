@@ -3,7 +3,7 @@
 import { Panel, SplitBody, Notice, DetailRow, RailLink, PageHeader } from "@/components/app/ui";
 import { StatusPill } from "@/components/ui/status";
 import { ButtonLink } from "@/components/ui/button";
-import { lagosTime, naira, pillStatus, txTitle, useApi, type PollFn, type Transaction } from "@/lib/use-api";
+import { lagosTime, naira, pillStatus, txTitle, useApi, type Order, type PollFn, type Transaction } from "@/lib/use-api";
 
 const poll: PollFn<Transaction> = (t) => (t && pillStatus(t.status) === "pending" ? 8000 : 0);
 
@@ -65,6 +65,7 @@ export function TransactionDetail({ id }: { id: string }) {
               <DetailRow label="Total" value={naira(Math.abs(t.amount_kobo))} strong />
             </dl>
           </Panel>
+          {t.kind === "purchase" && t.service_type === "ELECTRICITY" && t.status === "SUCCESSFUL" ? <TokenPanel id={t.id} /> : null}
           <div>
             <ButtonLink href="/app/transactions" variant="ghost" size="md" className="border-line2">
               Back to history
@@ -73,5 +74,18 @@ export function TransactionDetail({ id }: { id: string }) {
         </SplitBody>
       )}
     </>
+  );
+}
+
+/** The electricity token, read from the order itself: the history list never carries it. */
+function TokenPanel({ id }: { id: string }) {
+  const { data, error } = useApi<Order>(`/orders/${encodeURIComponent(id)}`);
+  if (error) return <Notice tone="error" title="Could not load your token">{error}</Notice>;
+  if (!data?.token) return null;
+  return (
+    <Panel title="Your electricity token">
+      <p className="break-all font-mono text-[20px] font-semibold tracking-wider text-primary-text">{data.token}</p>
+      <p className="mt-2 text-[13px] text-muted">Enter it on your meter.</p>
+    </Panel>
   );
 }
