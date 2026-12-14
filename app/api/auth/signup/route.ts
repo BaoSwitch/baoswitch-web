@@ -1,5 +1,5 @@
 import type { NextRequest } from "next/server";
-import { api, clientForwardedFor, errorOf } from "@/lib/server/api";
+import { api, clientForwardedFor, errorOf, turnstileOf } from "@/lib/server/api";
 import { e, redirectTo, sameOrigin } from "@/lib/server/http";
 import { setPending } from "@/lib/server/session";
 
@@ -20,6 +20,7 @@ export async function POST(req: NextRequest) {
   const r = await api<{ sent_to?: string }>("/v1/auth/signup/start", {
     body: { phone, email, channel: "email" },
     forwardedFor: clientForwardedFor(req),
+    turnstile: turnstileOf(f),
   });
   if (!r.ok) return redirectTo(req, e("/signup", errorOf(r).code));
 
