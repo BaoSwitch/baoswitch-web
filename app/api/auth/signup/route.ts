@@ -1,7 +1,7 @@
 import type { NextRequest } from "next/server";
-import { api, clientForwardedFor, errorOf } from "@/lib/server/api";
+import { api, clientForwardedFor, errorOf, type Tokens } from "@/lib/server/api";
 import { e, redirectTo, sameOrigin } from "@/lib/server/http";
-import { setPending } from "@/lib/server/session";
+import { getDevice, keepDevice, setSession, setPending } from "@/lib/server/session";
 
 export async function POST(req: NextRequest) {
   if (!sameOrigin(req)) return new Response("Forbidden", { status: 403 });
@@ -17,11 +17,33 @@ export async function POST(req: NextRequest) {
   if (password !== String(f.get("passwordConfirm") ?? "")) return redirectTo(req, e("/signup", "PASSWORD_MISMATCH"));
   if (!f.get("terms")) return redirectTo(req, e("/signup", "TERMS_REQUIRED"));
 
-  const r = await api<{ sent_to?: string }>("/v1/auth/signup/start", {
+  const r = await api<{ sent_to?: string; verification_required?: boolean }>("/v1/auth/signup/start", {
     body: { phone, email, channel: "email" },
     forwardedFor: clientForwardedFor(req),
   });
   if (!r.ok) return redirectTo(req, e("/signup", errorOf(r).code));
+
+  // Email verification switched off on the API: create the account straight away.
+  if (r.data?.verification_required === false) {
+    const device = await getDevice();
+    const t = await api<Tokens>("/v1/auth/signup/verify", {
+      body: {
+        phone,
+        email,
+        password,
+        first_name: first,
+        last_name: rest.join(" "),
+        channel: "email",
+        device_id: device.id,
+        device_name: "Web browser",
+      },
+      forwardedFor: clientForwardedFor(req),
+    });
+    if (!t.ok) return keepDevice(redirectTo(req, e("/signup", errorOf(t).code)), device);
+    const done = keepDevice(redirectTo(req, "/app"), device);
+    setSession(done, t.data);
+    return done;
+  }
 
   const res = redirectTo(req, "/verify");
   await setPending(res, {

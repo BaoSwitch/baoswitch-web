@@ -158,7 +158,7 @@ export default async function SignupPage({
           </div>
 
           <p className="bs-raise text-[15px] leading-[1.5] text-muted">
-            We&rsquo;ll ask you to verify your contact before finishing setup.
+            You can start right away. We may ask you to confirm your contact details later.
           </p>
         </form>
 
