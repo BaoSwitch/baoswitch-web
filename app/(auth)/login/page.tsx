@@ -5,6 +5,7 @@ import { AuthShell } from "@/components/auth/auth-shell";
 import { Button } from "@/components/ui/button";
 import { Field, PasswordField } from "@/components/ui/field";
 import { PROVIDERS } from "@/lib/content";
+import { Turnstile } from "@/components/auth/turnstile";
 import { Notice } from "@/components/app/ui";
 import { authMessage } from "@/lib/auth-errors";
 
@@ -95,6 +96,7 @@ export default async function LoginPage({
               </Link>
             }
           />
+          <Turnstile />
           <Button type="submit" size="lg" className="h-14 w-full rounded-[var(--radius-field)] text-base">
             <Image
               src="/assets/icons/sign-in-circle.svg"

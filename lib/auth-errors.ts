@@ -1,6 +1,9 @@
 /** What a person reads for each error code the API (or this app) can return.
  *  Pages look the message up by code, so nothing from the URL is rendered. */
 const MESSAGES: Record<string, string> = {
+  CHALLENGE_REQUIRED: "Please complete the security check and try again.",
+  CHALLENGE_FAILED: "The security check didn't pass. Please try again.",
+  CHALLENGE_UNAVAILABLE: "We couldn't run the security check. Try again shortly.",
   INVALID_CREDENTIALS: "That phone number and password don't match.",
   ACCOUNT_LOCKED: "Too many attempts. Wait a few minutes and try again.",
   RATE_LIMITED: "Too many requests. Please wait a moment and try again.",

@@ -3,6 +3,7 @@ import Link from "next/link";
 import { AuthShell, BrandCheck } from "@/components/auth/auth-shell";
 import { Button, ButtonLink } from "@/components/ui/button";
 import { Checkbox, Field, PasswordField } from "@/components/ui/field";
+import { Turnstile } from "@/components/auth/turnstile";
 import { Notice } from "@/components/app/ui";
 import { authMessage } from "@/lib/auth-errors";
 import { DesignIcon } from "@/components/ui/design-icon";
@@ -147,6 +148,8 @@ export default async function SignupPage({
               </>
             }
           />
+
+          <Turnstile />
 
           <div className="bs-raise flex flex-wrap items-center gap-3 pt-1.5">
             <Button type="submit" size="md">

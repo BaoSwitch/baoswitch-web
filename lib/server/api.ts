@@ -43,6 +43,8 @@ type Opts = {
   /** The caller's address, forwarded so the API rate-limits the person, not us. */
   forwardedFor?: string | null;
   idempotencyKey?: string | null;
+  /** Cloudflare Turnstile token from the form, for the API's bot check. */
+  turnstile?: string | null;
   signal?: AbortSignal;
 };
 
@@ -51,6 +53,7 @@ export async function api<T = unknown>(path: string, opts: Opts = {}): Promise<A
   if (opts.body !== undefined) headers["Content-Type"] = "application/json";
   if (opts.token) headers.Authorization = `Bearer ${opts.token}`;
   if (opts.forwardedFor) headers["X-Forwarded-For"] = opts.forwardedFor;
+  if (opts.turnstile) headers["X-Turnstile-Token"] = opts.turnstile;
   if (opts.idempotencyKey) headers["Idempotency-Key"] = opts.idempotencyKey;
 
   try {
@@ -112,4 +115,11 @@ export function errorOf(r: ApiResult): ApiErrorBody {
 /** The first address in X-Forwarded-For, which is the original caller. */
 export function clientForwardedFor(req: Request): string | null {
   return req.headers.get("x-forwarded-for");
+}
+
+/** The token the Turnstile widget put in the form, if any. The widget adds it
+ *  as a hidden "cf-turnstile-response" field; the API does the verifying. */
+export function turnstileOf(f: FormData): string | null {
+  const t = f.get("cf-turnstile-response");
+  return typeof t === "string" && t ? t : null;
 }

@@ -20,6 +20,7 @@ export async function POST(req: NextRequest) {
   const r = await api<{ sent_to?: string; verification_required?: boolean }>("/v1/auth/signup/start", {
     body: { phone, email, channel: "email" },
     forwardedFor: clientForwardedFor(req),
+    turnstile: turnstileOf(f),
   });
   if (!r.ok) return redirectTo(req, e("/signup", errorOf(r).code));
 

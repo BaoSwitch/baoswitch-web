@@ -1,5 +1,5 @@
 import type { NextRequest } from "next/server";
-import { api, clientForwardedFor, errorOf, type Tokens } from "@/lib/server/api";
+import { api, clientForwardedFor, errorOf, turnstileOf, type Tokens } from "@/lib/server/api";
 import { e, redirectTo, sameOrigin } from "@/lib/server/http";
 import { getDevice, keepDevice, setPending, setSession } from "@/lib/server/session";
 
@@ -17,6 +17,7 @@ export async function POST(req: NextRequest) {
   const r = await api<Tokens & Challenge>("/v1/auth/login", {
     body: { phone, password, device_id: device.id, device_name: "Web browser" },
     forwardedFor: clientForwardedFor(req),
+    turnstile: turnstileOf(f),
   });
   if (!r.ok) return keepDevice(redirectTo(req, e("/login", errorOf(r).code)), device);
 
