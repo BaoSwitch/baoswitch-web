@@ -11,7 +11,7 @@ export default function Page() {
         back="Overview"
         backHref="/app"
         title="Aggregator"
-        lead="Choose which provider fulfils new airtime and data orders."
+        lead="Choose which provider fulfils new airtime, data, cable TV and electricity orders."
       />
       <AggregatorAdmin />
     </>

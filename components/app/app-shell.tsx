@@ -13,12 +13,13 @@ import {
   Menu,
   Receipt,
   Settings,
+  ShieldCheck,
   Wallet,
   X,
   ArrowUpRight,
 } from "lucide-react";
 import { Logo } from "@/components/brand/logo";
-import { useMe } from "@/lib/use-api";
+import { useApi, useMe } from "@/lib/use-api";
 import { cn } from "@/lib/cn";
 
 const NAV = [
@@ -27,6 +28,10 @@ const NAV = [
   { label: "Pay bills", href: "/app/pay", icon: Receipt },
   { label: "Transactions", href: "/app/transactions", icon: Grid3x3 },
 ];
+
+// Shown only to admins. The API answers this probe with 204 for an admin and
+// 404 for everyone else, so nothing about the role is sent to other people.
+const ADMIN_NAV = { label: "Aggregator", href: "/app/admin/aggregators", icon: ShieldCheck };
 
 /**
  * The customer dashboard chrome: a green rail and a thin topbar.
@@ -41,6 +46,7 @@ const CRUMBS: [prefix: string, label: string][] = [
   ["/app/wallet/fund", "Fund wallet"],
   ["/app/wallet/status", "Funding status"],
   ["/app/wallet", "My wallet"],
+  ["/app/admin/aggregators", "Aggregator"],
   ["/app/pay", "Pay bills"],
   ["/app/transactions", "Transactions"],
   ["/app/beneficiaries", "Beneficiaries"],
@@ -53,6 +59,10 @@ const CRUMBS: [prefix: string, label: string][] = [
 export function AppShell({ children }: { children: React.ReactNode }) {
   const pathname = usePathname();
   const { user } = useMe();
+  // 404 for non-admins lands in `error`; the link shows only on a clean answer.
+  const adminProbe = useApi<unknown>("/admin/whoami");
+  const isAdmin = !adminProbe.loading && !adminProbe.error;
+  const nav = isAdmin ? [...NAV, ADMIN_NAV] : NAV;
   const fullName = user ? `${user.first_name} ${user.last_name}`.trim() : "";
   const initials = user ? `${user.first_name[0] ?? ""}${user.last_name[0] ?? ""}`.toUpperCase() : "";
   // Longest prefix wins, so /app/wallet/fund does not resolve to "My wallet".
@@ -92,7 +102,7 @@ export function AppShell({ children }: { children: React.ReactNode }) {
 
         <nav aria-label="Dashboard" className="flex-1 overflow-y-auto px-3">
           <ul className="flex flex-col gap-1">
-            {NAV.map((item) => {
+            {nav.map((item) => {
               const active =
                 item.href === "/app" ? pathname === "/app" : pathname.startsWith(item.href);
               return (
